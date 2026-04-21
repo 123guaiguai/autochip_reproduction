@@ -1,0 +1,14 @@
+{
+"general": {
+        "prompt": "",
+        "name": "top_module",
+        "testbench": "",
+"model_family": "SiliconFlow",
+"model_id": "Qwen/Qwen2.5-72B-Instruct",
+"num_candidates": 3,
+"iterations": 5,
+        "outdir": "",
+        "log": "log.txt",
+"mixed-models": false
+    }
+}

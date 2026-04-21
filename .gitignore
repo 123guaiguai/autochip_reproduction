@@ -54,6 +54,11 @@ AutoChip/EXP4_FIX_REPORT.md
 AutoChip/EXP4_FINAL_DIAGNOSIS.md
 AutoChip/VALIDATION_REPORT.md
 
+# Configuration files with API keys
+api_config.json
+problems_list.json
+set_api_keys.sh
+
 # OS files
 .DS_Store
 Thumbs.db

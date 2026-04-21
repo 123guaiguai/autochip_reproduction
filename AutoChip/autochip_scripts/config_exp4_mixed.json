@@ -1,0 +1,27 @@
+{
+"general": {
+        "prompt": "",
+        "name": "top_module",
+        "testbench": "",
+"model_family": "",
+"model_id": "",
+"num_candidates": 3,
+"iterations": 5,
+        "outdir": "",
+        "log": "log.txt",
+"mixed-models": true
+    },
+
+"mixed-models": {
+        "qwen_base": {
+            "start_iteration": 0,
+            "model_family": "SiliconFlow",
+"model_id": "Qwen/Qwen2.5-72B-Instruct"
+        },
+        "strong_model": {
+            "start_iteration": 5,
+            "model_family": "GitHubModels",
+"model_id": "gpt-4o-mini"
+        }
+    }
+}
