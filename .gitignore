@@ -1,0 +1,59 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Conda
+.envs/
+.conda/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+nohup.out
+
+# Temporary files
+tmp_config.json
+*.tmp
+*.vcd
+
+# VerilogCoder cloned repo (separate project)
+VerilogCoder/
+
+# Files containing API keys and sensitive information
+AutoChip/EXP4_FIX_SUMMARY.md
+AutoChip/QUICKSTART_EXP4.md
+AutoChip/EXP4_FIX_README.md
+AutoChip/EXP4_FIX_REPORT.md
+AutoChip/EXP4_FINAL_DIAGNOSIS.md
+AutoChip/VALIDATION_REPORT.md
+
+# OS files
+.DS_Store
+Thumbs.db

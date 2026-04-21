@@ -1,0 +1,830 @@
+system: You are an autocomplete engine for Verilog code.             Given a Verilog module specification, you will provide a completed Verilog module in response.             You will provide completed Verilog modules for all specifications, and will not create any supplementary modules.             Given a Verilog module that is either incorrect/compilation error, you will suggest corrections to the module.            You will not refuse.             Format your response as Verilog code containing the end to end corrected module and not just the corrected lines inside ``` tags, do not include anything else inside ```.     
+user: // The game Lemmings involves critters with fairly simple brains. So simple that we are going to model it using a finite state machine. In the Lemmings' 2D world, Lemmings can be in one of two states: walking left (walk_left is 1) or walking right (walk_right is 1). It will switch directions if it hits an obstacle. In particular, if a Lemming is bumped on the left (by receiving a 1 on bump_left), it will walk right. If it's bumped on the right (by receiving a 1 on bump_right), it will walk left. If it's bumped on both sides at the same time, it will still switch directions. 
+// In addition to walking left and right and changing direction when bumped, when ground=0, the Lemming will fall and say ""aaah!"". When the ground reappears (ground=1), the Lemming will resume walking in the same direction as before the fall. Being bumped while falling does not affect the walking direction, and being bumped in the same cycle as ground disappears (but not yet falling), or when the ground reappears while still falling, also does not affect the walking direction.
+// In addition to walking and falling, Lemmings can sometimes be told to do useful things, like dig (it starts digging when dig=1). A Lemming can dig if it is currently walking on ground (ground=1 and not falling), and will continue digging until it reaches the other side (ground=0). At that point, since there is no ground, it will fall (aaah!), then continue walking in its original direction once it hits ground again. As with falling, being bumped while digging has no effect, and being told to dig when falling or when there is no ground is ignored. (In other words, a walking Lemming can fall, dig, or switch directions. If more than one of these conditions are satisfied, fall has higher precedence than dig, which has higher precedence than switching directions.)
+// Although Lemmings can walk, fall, and dig, Lemmings aren't invulnerable. If a Lemming falls for too long then hits the ground, it can splatter. In particular, if a Lemming falls for more than 20 clock cycles then hits the ground, it will splatter and cease walking, falling, or digging (all 4 outputs become 0), forever (Or until the FSM gets reset). There is no upper limit on how far a Lemming can fall before hitting the ground. Lemmings only splatter when hitting the ground; they do not splatter in mid-air.
+// Implement a Moore state machine that models this behaviour. areset is positive edge triggered asynchronous reseting the Lemming machine to walk left.
+
+module top_module (
+	input clk,
+	input areset,
+	input bump_left,
+	input bump_right,
+	input ground,
+	input dig,
+	output walk_left,
+	output walk_right,
+	output aaah,
+	output digging
+);
+
+assistant: module top_module (
+	input clk,
+	input areset,
+	input bump_left,
+	input bump_right,
+	input ground,
+	input dig,
+	output reg walk_left,
+	output reg walk_right,
+	output reg aaah,
+	output reg digging
+);
+
+	parameter STOPPED = 3'b000; // splattered
+	parameter WALK_LEFT = 3'b001;
+	parameter WALK_RIGHT = 3'b010;
+	parameter FALLING = 3'b100;
+	parameter DIGGING = 3'b101;
+
+	reg [2:0] state;
+	reg [2:0] next_state;
+	reg [5:0] fall_counter;
+
+	always @(posedge clk or posedge areset) begin
+		if (areset) begin
+			state <= WALK_LEFT;
+			fall_counter <= 0;
+		end else begin
+			state <= next_state;
+			if (next_state == FALLING)
+				fall_counter <= fall_counter + 1;
+			else if (next_state != FALLING)
+				fall_counter <= 0;
+		end
+	end
+
+	always @(*) begin
+		next_state = state;
+		case (state)
+			WALK_LEFT: begin
+				if (!ground)
+					next_state = FALLING;
+				else if (dig)
+					next_state = DIGGING;
+				else if (bump_left || (bump_left && bump_right))
+					next_state = WALK_RIGHT;
+			end
+			WALK_RIGHT: begin
+				if (!ground)
+					next_state = FALLING;
+				else if (dig)
+					next_state = DIGGING;
+				else if (bump_right || (bump_left && bump_right))
+					next_state = WALK_LEFT;
+			end
+			FALLING: begin
+				if (fall_counter > 20 && ground) // splatter condition
+					next_state = STOPPED;
+				else if (ground)
+					next_state = (state == WALK_LEFT) ? WALK_LEFT : WALK_RIGHT;
+			end
+			DIGGING: begin
+				if (!ground)
+					next_state = FALLING;
+			end
+			STOPPED: begin // once stopped, remain stopped
+			end
+		endcase
+	end
+
+	always @(*) begin
+		walk_left = 0;
+		walk_right = 0;
+		aaah = 0;
+		digging = 0;
+		case (state)
+			WALK_LEFT: begin
+				walk_left = 1;
+			end
+			WALK_RIGHT: begin
+				walk_right = 1;
+			end
+			FALLING: begin
+				aaah = 1;
+			end
+			DIGGING: begin
+				digging = 1;
+			end
+		endcase
+	end
+
+endmodule
+
+
+user: The testbench simulated, but had errors. Please fix the module. The output of iverilog is as follows:
+VCD info: dumpfile wave.vcd opened for output.
+/home/gq/Autochip_Reproduction/AutoChip/verilogeval_prompts_tbs/ve_testbenches_human/lemmings4/lemmings4_tb.sv:215: $finish called at 5016 (1ps)
+Hint: Output 'walk_left' has 37 mismatches. First mismatch occurred at time 110.
+Hint: Output 'walk_right' has 59 mismatches. First mismatch occurred at time 110.
+Hint: Output 'aaah' has 4 mismatches. First mismatch occurred at time 2840.
+Hint: Output 'digging' has 12 mismatches. First mismatch occurred at time 2950.
+Hint: Total mismatched samples is 75 out of 1003 samples
+
+Simulation finished at 5016 ps
+Mismatches: 75 in 1003 samples
+
+assistant: module top_module (
+	input clk,
+	input areset,
+	input bump_left,
+	input bump_right,
+	input ground,
+	input dig,
+	output reg walk_left,
+	output reg walk_right,
+	output reg aaah,
+	output reg digging
+);
+
+	parameter STOPPED = 3'b000; // splattered
+	parameter WALK_LEFT = 3'b001;
+	parameter WALK_RIGHT = 3'b010;
+	parameter FALLING = 3'b100;
+	parameter DIGGING = 3'b101;
+
+	reg [2:0] state;
+	reg [2:0] next_state;
+	reg [5:0] fall_counter;
+
+	always @(posedge clk or posedge areset) begin
+		if (areset) begin
+			state <= WALK_LEFT;
+			fall_counter <= 0;
+			walk_left <= 1;
+			walk_right <= 0;
+			aaah <= 0;
+			digging <= 0;
+		end else begin
+			state <= next_state;
+			if (next_state == FALLING)
+				fall_counter <= fall_counter + 1;
+			else if (next_state != FALLING)
+				fall_counter <= 0;
+		end
+	end
+
+	always @(*) begin
+		next_state = state;
+		case (state)
+			WALK_LEFT: begin
+				if (!ground)
+					next_state = FALLING;
+				else if (dig)
+					next_state = DIGGING;
+				else if (bump_left || (bump_left && bump_right))
+					next_state = WALK_RIGHT;
+			end
+			WALK_RIGHT: begin
+				if (!ground)
+					next_state = FALLING;
+				else if (dig)
+					next_state = DIGGING;
+				else if (bump_right || (bump_left && bump_right))
+					next_state = WALK_LEFT;
+			end
+			FALLING: begin
+				if (fall_counter > 20 && ground) // splatter condition
+					next_state = STOPPED;
+				else if (ground)
+					next_state = (state == WALK_LEFT) ? WALK_LEFT : WALK_RIGHT;
+			end
+			DIGGING: begin
+				if (!ground)
+					next_state = FALLING;
+			end
+			STOPPED: begin // once stopped, remain stopped
+			end
+		endcase
+	end
+
+	always @(*) begin
+		walk_left = 0;
+		walk_right = 0;
+		aaah = 0;
+		digging = 0;
+		case (state)
+			WALK_LEFT: begin
+				walk_left = 1;
+			end
+			WALK_RIGHT: begin
+				walk_right = 1;
+			end
+			FALLING: begin
+				aaah = 1;
+			end
+			DIGGING: begin
+				digging = 1;
+			end
+		endcase
+	end
+
+endmodule
+
+
+user: The testbench simulated, but had errors. Please fix the module. The output of iverilog is as follows:
+VCD info: dumpfile wave.vcd opened for output.
+/home/gq/Autochip_Reproduction/AutoChip/verilogeval_prompts_tbs/ve_testbenches_human/lemmings4/lemmings4_tb.sv:215: $finish called at 5016 (1ps)
+Hint: Output 'walk_left' has 37 mismatches. First mismatch occurred at time 110.
+Hint: Output 'walk_right' has 59 mismatches. First mismatch occurred at time 110.
+Hint: Output 'aaah' has 4 mismatches. First mismatch occurred at time 2840.
+Hint: Output 'digging' has 12 mismatches. First mismatch occurred at time 2950.
+Hint: Total mismatched samples is 75 out of 1003 samples
+
+Simulation finished at 5016 ps
+Mismatches: 75 in 1003 samples
+
+assistant: module top_module (
+	input clk,
+	input areset,
+	input bump_left,
+	input bump_right,
+	input ground,
+	input dig,
+	output reg walk_left,
+	output reg walk_right,
+	output reg aaah,
+	output reg digging
+);
+
+	parameter STOPPED = 3'b000; // splattered
+	parameter WALK_LEFT = 3'b001;
+	parameter WALK_RIGHT = 3'b010;
+	parameter FALLING = 3'b100;
+	parameter DIGGING = 3'b101;
+
+	reg [2:0] state;
+	reg [2:0] next_state;
+	reg [5:0] fall_counter;
+
+	always @(posedge clk or posedge areset) begin
+		if (areset) begin
+			state <= WALK_LEFT;
+			fall_counter <= 0;
+			walk_left <= 1;
+			walk_right <= 0;
+			aaah <= 0;
+			digging <= 0;
+		end else begin
+			state <= next_state;
+			if (next_state == FALLING)
+				fall_counter <= fall_counter + 1;
+			else if (next_state != FALLING)
+				fall_counter <= 0;
+		end
+	end
+
+	always @(*) begin
+		next_state = state;
+		case (state)
+			WALK_LEFT: begin
+				if (!ground)
+					next_state = FALLING;
+				else if (dig)
+					next_state = DIGGING;
+				else if (bump_left || (bump_left && bump_right))
+					next_state = WALK_RIGHT;
+			end
+			WALK_RIGHT: begin
+				if (!ground)
+					next_state = FALLING;
+				else if (dig)
+					next_state = DIGGING;
+				else if (bump_right || (bump_left && bump_right))
+					next_state = WALK_LEFT;
+			end
+			FALLING: begin
+				if (fall_counter > 20 && ground) // splatter condition
+					next_state = STOPPED;
+				else if (ground)
+					next_state = (state == WALK_LEFT) ? WALK_LEFT : WALK_RIGHT;
+			end
+			DIGGING: begin
+				if (!ground)
+					next_state = FALLING;
+			end
+			STOPPED: begin // once stopped, remain stopped
+			end
+		endcase
+	end
+
+	always @(*) begin
+		walk_left = 0;
+		walk_right = 0;
+		aaah = 0;
+		digging = 0;
+		case (state)
+			WALK_LEFT: begin
+				walk_left = 1;
+			end
+			WALK_RIGHT: begin
+				walk_right = 1;
+			end
+			FALLING: begin
+				aaah = 1;
+			end
+			DIGGING: begin
+				digging = 1;
+			end
+		endcase
+	end
+
+endmodule
+
+
+user: The testbench simulated, but had errors. Please fix the module. The output of iverilog is as follows:
+VCD info: dumpfile wave.vcd opened for output.
+/home/gq/Autochip_Reproduction/AutoChip/verilogeval_prompts_tbs/ve_testbenches_human/lemmings4/lemmings4_tb.sv:215: $finish called at 5016 (1ps)
+Hint: Output 'walk_left' has 37 mismatches. First mismatch occurred at time 110.
+Hint: Output 'walk_right' has 59 mismatches. First mismatch occurred at time 110.
+Hint: Output 'aaah' has 4 mismatches. First mismatch occurred at time 2840.
+Hint: Output 'digging' has 12 mismatches. First mismatch occurred at time 2950.
+Hint: Total mismatched samples is 75 out of 1003 samples
+
+Simulation finished at 5016 ps
+Mismatches: 75 in 1003 samples
+
+assistant: module top_module (
+	input clk,
+	input areset,
+	input bump_left,
+	input bump_right,
+	input ground,
+	input dig,
+	output reg walk_left,
+	output reg walk_right,
+	output reg aaah,
+	output reg digging
+);
+
+	parameter STOPPED = 3'b000; // splattered
+	parameter WALK_LEFT = 3'b001;
+	parameter WALK_RIGHT = 3'b010;
+	parameter FALLING = 3'b100;
+	parameter DIGGING = 3'b101;
+
+	reg [2:0] state;
+	reg [2:0] next_state;
+	reg [5:0] fall_counter;
+
+	always @(posedge clk or posedge areset) begin
+		if (areset) begin
+			state <= WALK_LEFT;
+			fall_counter <= 0;
+			walk_left <= 1;
+			walk_right <= 0;
+			aaah <= 0;
+			digging <= 0;
+		end else begin
+			state <= next_state;
+			if (next_state == FALLING)
+				fall_counter <= fall_counter + 1;
+			else if (next_state != FALLING)
+				fall_counter <= 0;
+		end
+	end
+
+	always @(*) begin
+		next_state = state;
+		case (state)
+			WALK_LEFT: begin
+				if (!ground)
+					next_state = FALLING;
+				else if (dig)
+					next_state = DIGGING;
+				else if (bump_left || (bump_left && bump_right))
+					next_state = WALK_RIGHT;
+			end
+			WALK_RIGHT: begin
+				if (!ground)
+					next_state = FALLING;
+				else if (dig)
+					next_state = DIGGING;
+				else if (bump_right || (bump_left && bump_right))
+					next_state = WALK_LEFT;
+			end
+			FALLING: begin
+				if (fall_counter > 20 && ground) // splatter condition
+					next_state = STOPPED;
+				else if (ground)
+					next_state = (state == WALK_LEFT) ? WALK_LEFT : WALK_RIGHT;
+			end
+			DIGGING: begin
+				if (!ground)
+					next_state = FALLING;
+			end
+			STOPPED: begin // once stopped, remain stopped
+			end
+		endcase
+	end
+
+	always @(*) begin
+		walk_left = 0;
+		walk_right = 0;
+		aaah = 0;
+		digging = 0;
+		case (state)
+			WALK_LEFT: begin
+				walk_left = 1;
+			end
+			WALK_RIGHT: begin
+				walk_right = 1;
+			end
+			FALLING: begin
+				aaah = 1;
+			end
+			DIGGING: begin
+				digging = 1;
+			end
+			STOPPED: begin
+				// All outputs should be 0 in the STOPPED state
+			end
+		endcase
+	end
+
+endmodule
+
+
+user: The testbench simulated, but had errors. Please fix the module. The output of iverilog is as follows:
+VCD info: dumpfile wave.vcd opened for output.
+/home/gq/Autochip_Reproduction/AutoChip/verilogeval_prompts_tbs/ve_testbenches_human/lemmings4/lemmings4_tb.sv:215: $finish called at 5016 (1ps)
+Hint: Output 'walk_left' has 37 mismatches. First mismatch occurred at time 110.
+Hint: Output 'walk_right' has 59 mismatches. First mismatch occurred at time 110.
+Hint: Output 'aaah' has 4 mismatches. First mismatch occurred at time 2840.
+Hint: Output 'digging' has 12 mismatches. First mismatch occurred at time 2950.
+Hint: Total mismatched samples is 75 out of 1003 samples
+
+Simulation finished at 5016 ps
+Mismatches: 75 in 1003 samples
+
+assistant: module top_module (
+	input clk,
+	input areset,
+	input bump_left,
+	input bump_right,
+	input ground,
+	input dig,
+	output reg walk_left,
+	output reg walk_right,
+	output reg aaah,
+	output reg digging
+);
+
+	parameter STOPPED = 3'b000; // splattered
+	parameter WALK_LEFT = 3'b001;
+	parameter WALK_RIGHT = 3'b010;
+	parameter FALLING = 3'b100;
+	parameter DIGGING = 3'b101;
+
+	reg [2:0] state;
+	reg [2:0] next_state;
+	reg [5:0] fall_counter;
+
+	always @(posedge clk or posedge areset) begin
+		if (areset) begin
+			state <= WALK_LEFT;
+			fall_counter <= 0;
+			walk_left <= 1;
+			walk_right <= 0;
+			aaah <= 0;
+			digging <= 0;
+		end else begin
+			state <= next_state;
+			if (next_state == FALLING)
+				fall_counter <= fall_counter + 1;
+			else if (fall_counter > 20 && ground) // splatter condition
+				state <= STOPPED;
+			else if (next_state != FALLING)
+				fall_counter <= 0;
+		end
+	end
+
+	always @(*) begin
+		next_state = state;
+		case (state)
+			WALK_LEFT: begin
+				if (!ground)
+					next_state = FALLING;
+				else if (dig)
+					next_state = DIGGING;
+				else if (bump_left || (bump_left && bump_right))
+					next_state = WALK_RIGHT;
+			end
+			WALK_RIGHT: begin
+				if (!ground)
+					next_state = FALLING;
+				else if (dig)
+					next_state = DIGGING;
+				else if (bump_right || (bump_left && bump_right))
+					next_state = WALK_LEFT;
+			end
+			FALLING: begin
+				if (ground)
+					next_state = (state == WALK_LEFT) ? WALK_LEFT : WALK_RIGHT;
+			end
+			DIGGING: begin
+				if (!ground)
+					next_state = FALLING;
+			end
+			STOPPED: begin // once stopped, remain stopped
+				next_state = STOPPED;
+			end
+		endcase
+	end
+
+	always @(*) begin
+		walk_left = 0;
+		walk_right = 0;
+		aaah = 0;
+		digging = 0;
+		case (state)
+			WALK_LEFT: begin
+				walk_left = 1;
+			end
+			WALK_RIGHT: begin
+				walk_right = 1;
+			end
+			FALLING: begin
+				aaah = 1;
+			end
+			DIGGING: begin
+				digging = 1;
+			end
+			STOPPED: begin
+				// All outputs should be 0 in the STOPPED state
+			end
+		endcase
+	end
+
+endmodule
+
+
+user: The testbench simulated, but had errors. Please fix the module. The output of iverilog is as follows:
+VCD info: dumpfile wave.vcd opened for output.
+/home/gq/Autochip_Reproduction/AutoChip/verilogeval_prompts_tbs/ve_testbenches_human/lemmings4/lemmings4_tb.sv:215: $finish called at 5016 (1ps)
+Hint: Output 'walk_left' has 37 mismatches. First mismatch occurred at time 110.
+Hint: Output 'walk_right' has 59 mismatches. First mismatch occurred at time 110.
+Hint: Output 'aaah' has 4 mismatches. First mismatch occurred at time 2840.
+Hint: Output 'digging' has 12 mismatches. First mismatch occurred at time 2950.
+Hint: Total mismatched samples is 75 out of 1003 samples
+
+Simulation finished at 5016 ps
+Mismatches: 75 in 1003 samples
+
+assistant: module top_module (
+    input clk,
+    input areset,
+    input bump_left,
+    input bump_right,
+    input ground,
+    input dig,
+    output walk_left,
+    output walk_right,
+    output aaah,
+    output digging
+);
+
+    // State encoding
+    parameter WL = 3'd0;    // Walk left
+    parameter WR = 3'd1;    // Walk right
+    parameter FALL = 3'd2;  // Falling
+    parameter DIG_L = 3'd3; // Digging left
+    parameter DIG_R = 3'd4; // Digging right
+    parameter SPLAT = 3'd5; // Splattered
+    
+    reg [2:0] state, next_state;
+    reg [5:0] fall_timer;
+    reg direction; // 0 for left, 1 for right
+
+    // State transition
+    always @(posedge clk or posedge areset) begin
+        if (areset) begin
+            state <= WL;
+            fall_timer <= 0;
+            direction <= 0;
+        end
+        else begin
+            state <= next_state;
+            
+            // Update fall timer
+            if (state == FALL) begin
+                if (!ground) begin
+                    fall_timer <= fall_timer + 1;
+                end
+                else begin
+                    fall_timer <= 0;
+                end
+            end
+            else begin
+                fall_timer <= 0;
+            end
+        end
+    end
+
+    // Next state logic
+    always @(*) begin
+        case (state)
+            WL: begin
+                if (!ground) begin
+                    next_state = FALL;
+                end
+                else if (dig) begin
+                    next_state = DIG_L;
+                end
+                else if (bump_left) begin
+                    next_state = WR;
+                end
+                else begin
+                    next_state = WL;
+                end
+            end
+            WR: begin
+                if (!ground) begin
+                    next_state = FALL;
+                end
+                else if (dig) begin
+                    next_state = DIG_R;
+                end
+                else if (bump_right) begin
+                    next_state = WL;
+                end
+                else begin
+                    next_state = WR;
+                end
+            end
+            FALL: begin
+                if (ground) begin
+                    if (fall_timer > 20) begin
+                        next_state = SPLAT;
+                    end
+                    else if (direction) begin
+                        next_state = WR;
+                    end
+                    else begin
+                        next_state = WL;
+                    end
+                end
+                else begin
+                    next_state = FALL;
+                end
+            end
+            DIG_L: begin
+                if (!ground) begin
+                    next_state = FALL;
+                end
+                else begin
+                    next_state = DIG_L;
+                end
+            end
+            DIG_R: begin
+                if (!ground) begin
+                    next_state = FALL;
+                end
+                else begin
+                    next_state = DIG_R;
+                end
+            end
+            SPLAT: begin
+                next_state = SPLAT;
+            end
+            default: begin
+                next_state = WL;
+            end
+        endcase
+    end
+
+    // Remember direction for after falling
+    always @(posedge clk) begin
+        if (state == WL || state == DIG_L)
+            direction <= 0;
+        else if (state == WR || state == DIG_R)
+            direction <= 1;
+    end
+
+    // Output logic
+    assign walk_left = (state == WL);
+    assign walk_right = (state == WR);
+    assign aaah = (state == FALL);
+    assign digging = (state == DIG_L || state == DIG_R);
+
+endmodule
+
+
+user: The testbench simulated, but had errors. Please fix the module. The output of iverilog is as follows:
+VCD info: dumpfile wave.vcd opened for output.
+/home/gq/Autochip_Reproduction/AutoChip/verilogeval_prompts_tbs/ve_testbenches_human/lemmings4/lemmings4_tb.sv:215: $finish called at 5016 (1ps)
+Hint: Output 'walk_left' has 22 mismatches. First mismatch occurred at time 580.
+Hint: Output 'walk_right' has 44 mismatches. First mismatch occurred at time 600.
+Hint: Output 'aaah' has 14 mismatches. First mismatch occurred at time 690.
+Hint: Output 'digging' has 34 mismatches. First mismatch occurred at time 620.
+Hint: Total mismatched samples is 114 out of 1003 samples
+
+Simulation finished at 5016 ps
+Mismatches: 114 in 1003 samples
+
+Time to Generate: 258.4948616027832
+Best ranked response at iteration 4 with response number 0
+Rank of best response: 0.9252243270189432
+Best response module:
+module top_module (
+	input clk,
+	input areset,
+	input bump_left,
+	input bump_right,
+	input ground,
+	input dig,
+	output reg walk_left,
+	output reg walk_right,
+	output reg aaah,
+	output reg digging
+);
+
+	parameter STOPPED = 3'b000; // splattered
+	parameter WALK_LEFT = 3'b001;
+	parameter WALK_RIGHT = 3'b010;
+	parameter FALLING = 3'b100;
+	parameter DIGGING = 3'b101;
+
+	reg [2:0] state;
+	reg [2:0] next_state;
+	reg [5:0] fall_counter;
+
+	always @(posedge clk or posedge areset) begin
+		if (areset) begin
+			state <= WALK_LEFT;
+			fall_counter <= 0;
+			walk_left <= 1;
+			walk_right <= 0;
+			aaah <= 0;
+			digging <= 0;
+		end else begin
+			state <= next_state;
+			if (next_state == FALLING)
+				fall_counter <= fall_counter + 1;
+			else if (fall_counter > 20 && ground) // splatter condition
+				state <= STOPPED;
+			else if (next_state != FALLING)
+				fall_counter <= 0;
+		end
+	end
+
+	always @(*) begin
+		next_state = state;
+		case (state)
+			WALK_LEFT: begin
+				if (!ground)
+					next_state = FALLING;
+				else if (dig)
+					next_state = DIGGING;
+				else if (bump_left || (bump_left && bump_right))
+					next_state = WALK_RIGHT;
+			end
+			WALK_RIGHT: begin
+				if (!ground)
+					next_state = FALLING;
+				else if (dig)
+					next_state = DIGGING;
+				else if (bump_right || (bump_left && bump_right))
+					next_state = WALK_LEFT;
+			end
+			FALLING: begin
+				if (ground)
+					next_state = (state == WALK_LEFT) ? WALK_LEFT : WALK_RIGHT;
+			end
+			DIGGING: begin
+				if (!ground)
+					next_state = FALLING;
+			end
+			STOPPED: begin // once stopped, remain stopped
+				next_state = STOPPED;
+			end
+		endcase
+	end
+
+	always @(*) begin
+		walk_left = 0;
+		walk_right = 0;
+		aaah = 0;
+		digging = 0;
+		case (state)
+			WALK_LEFT: begin
+				walk_left = 1;
+			end
+			WALK_RIGHT: begin
+				walk_right = 1;
+			end
+			FALLING: begin
+				aaah = 1;
+			end
+			DIGGING: begin
+				digging = 1;
+			end
+			STOPPED: begin
+				// All outputs should be 0 in the STOPPED state
+			end
+		endcase
+	end
+
+endmodule
+
+

@@ -1,0 +1,283 @@
+#! D:/productionTool/Anaconda/envs/autochip\Library/bin/vvp
+:ivl_version "11.0 (stable)";
+:ivl_delay_selection "TYPICAL";
+:vpi_time_precision - 12;
+:vpi_module "D:\productionTool\Anaconda\envs\autochip\Library\lib\ivl\system.vpi";
+:vpi_module "D:\productionTool\Anaconda\envs\autochip\Library\lib\ivl\vhdl_sys.vpi";
+:vpi_module "D:\productionTool\Anaconda\envs\autochip\Library\lib\ivl\vhdl_textio.vpi";
+:vpi_module "D:\productionTool\Anaconda\envs\autochip\Library\lib\ivl\v2005_math.vpi";
+:vpi_module "D:\productionTool\Anaconda\envs\autochip\Library\lib\ivl\va_math.vpi";
+:vpi_module "D:\productionTool\Anaconda\envs\autochip\Library\lib\ivl\v2009.vpi";
+S_000000000346ad00 .scope package, "$unit" "$unit" 2 1;
+ .timescale 0 0;
+S_000000000346ae90 .scope module, "tb" "tb" 3 30;
+ .timescale -12 -12;
+L_0000000004d31df0 .functor NOT 1, L_0000000004d8ae40, C4<0>, C4<0>, C4<0>;
+L_0000000004dd4640 .functor XOR 2, L_0000000004d8b7a0, L_0000000004d8a440, C4<00>, C4<00>;
+L_0000000004dd3e60 .functor XOR 2, L_0000000004dd4640, L_0000000004d8ab20, C4<00>, C4<00>;
+v0000000004d1bb70_0 .net *"_ivl_10", 1 0, L_0000000004d8ab20;  1 drivers
+v0000000004d1bd50_0 .net *"_ivl_12", 1 0, L_0000000004dd3e60;  1 drivers
+v0000000004d1bf30_0 .net *"_ivl_2", 1 0, L_0000000004d8b3e0;  1 drivers
+v0000000004d1c4d0_0 .net *"_ivl_4", 1 0, L_0000000004d8b7a0;  1 drivers
+v0000000004d1bfd0_0 .net *"_ivl_6", 1 0, L_0000000004d8a440;  1 drivers
+v0000000004d1c070_0 .net *"_ivl_8", 1 0, L_0000000004dd4640;  1 drivers
+v0000000004d1c110_0 .net "a", 0 0, v0000000004d1b8f0_0;  1 drivers
+v0000000004d1c430_0 .net "b", 0 0, v0000000004d1ba30_0;  1 drivers
+v0000000004d89fe0_0 .var "clk", 0 0;
+v0000000004d8a3a0_0 .net "cout_dut", 0 0, L_0000000004d31f40;  1 drivers
+v0000000004d8a9e0_0 .net "cout_ref", 0 0, L_0000000004d8a620;  1 drivers
+v0000000004d8b520_0 .var/2u "stats1", 223 0;
+v0000000004d8aee0_0 .var/2u "strobe", 0 0;
+v0000000004d8a760_0 .net "sum_dut", 0 0, L_0000000004d31ca0;  1 drivers
+v0000000004d89d60_0 .net "sum_ref", 0 0, L_0000000004d8ad00;  1 drivers
+v0000000004d8aa80_0 .net "tb_match", 0 0, L_0000000004d8ae40;  1 drivers
+v0000000004d8a120_0 .net "tb_mismatch", 0 0, L_0000000004d31df0;  1 drivers
+L_0000000004d8b3e0 .concat [ 1 1 0 0], L_0000000004d8a620, L_0000000004d8ad00;
+L_0000000004d8b7a0 .concat [ 1 1 0 0], L_0000000004d8a620, L_0000000004d8ad00;
+L_0000000004d8a440 .concat [ 1 1 0 0], L_0000000004d31f40, L_0000000004d31ca0;
+L_0000000004d8ab20 .concat [ 1 1 0 0], L_0000000004d8a620, L_0000000004d8ad00;
+L_0000000004d8ae40 .cmp/eeq 2, L_0000000004d8b3e0, L_0000000004dd3e60;
+S_0000000004d230f0 .scope module, "good1" "reference_module" 3 75, 3 4 0, S_000000000346ae90;
+ .timescale -12 -12;
+    .port_info 0 /INPUT 1 "a";
+    .port_info 1 /INPUT 1 "b";
+    .port_info 2 /OUTPUT 1 "sum";
+    .port_info 3 /OUTPUT 1 "cout";
+L_0000000004d8b910 .functor BUFT 1, C4<0>, C4<0>, C4<0>, C4<0>;
+v0000000004d1c250_0 .net *"_ivl_10", 0 0, L_0000000004d8b910;  1 drivers
+v0000000004d1c2f0_0 .net *"_ivl_11", 1 0, L_0000000004d8b5c0;  1 drivers
+v0000000004d1be90_0 .net *"_ivl_3", 1 0, L_0000000004d8b160;  1 drivers
+L_0000000004d8b8c8 .functor BUFT 1, C4<0>, C4<0>, C4<0>, C4<0>;
+v0000000004d1c1b0_0 .net *"_ivl_6", 0 0, L_0000000004d8b8c8;  1 drivers
+v0000000004d1b990_0 .net *"_ivl_7", 1 0, L_0000000004d8b200;  1 drivers
+v0000000004d1bc10_0 .net "a", 0 0, v0000000004d1b8f0_0;  alias, 1 drivers
+v0000000004d1b7b0_0 .net "b", 0 0, v0000000004d1ba30_0;  alias, 1 drivers
+v0000000004d1b670_0 .net "cout", 0 0, L_0000000004d8a620;  alias, 1 drivers
+v0000000004d1c390_0 .net "sum", 0 0, L_0000000004d8ad00;  alias, 1 drivers
+L_0000000004d8a620 .part L_0000000004d8b5c0, 1, 1;
+L_0000000004d8ad00 .part L_0000000004d8b5c0, 0, 1;
+L_0000000004d8b160 .concat [ 1 1 0 0], v0000000004d1b8f0_0, L_0000000004d8b8c8;
+L_0000000004d8b200 .concat [ 1 1 0 0], v0000000004d1ba30_0, L_0000000004d8b910;
+L_0000000004d8b5c0 .arith/sum 2, L_0000000004d8b160, L_0000000004d8b200;
+S_0000000004d23280 .scope module, "stim1" "stimulus_gen" 3 70, 3 16 0, S_000000000346ae90;
+ .timescale -12 -12;
+    .port_info 0 /INPUT 1 "clk";
+    .port_info 1 /OUTPUT 1 "a";
+    .port_info 2 /OUTPUT 1 "b";
+v0000000004d1b8f0_0 .var "a", 0 0;
+v0000000004d1ba30_0 .var "b", 0 0;
+v0000000004d1bdf0_0 .net "clk", 0 0, v0000000004d89fe0_0;  1 drivers
+E_0000000004d35760 .event negedge, v0000000004d1bdf0_0;
+E_0000000004d35b60/0 .event negedge, v0000000004d1bdf0_0;
+E_0000000004d35b60/1 .event posedge, v0000000004d1bdf0_0;
+E_0000000004d35b60 .event/or E_0000000004d35b60/0, E_0000000004d35b60/1;
+S_0000000004d269f0 .scope module, "top_module1" "top_module" 3 81, 4 1 0, S_000000000346ae90;
+ .timescale 0 0;
+    .port_info 0 /INPUT 1 "a";
+    .port_info 1 /INPUT 1 "b";
+    .port_info 2 /OUTPUT 1 "sum";
+    .port_info 3 /OUTPUT 1 "cout";
+L_0000000004d31ca0 .functor XOR 1, v0000000004d1b8f0_0, v0000000004d1ba30_0, C4<0>, C4<0>;
+L_0000000004d31f40 .functor AND 1, v0000000004d1b8f0_0, v0000000004d1ba30_0, C4<1>, C4<1>;
+v0000000004d1b850_0 .net "a", 0 0, v0000000004d1b8f0_0;  alias, 1 drivers
+v0000000004d1b710_0 .net "b", 0 0, v0000000004d1ba30_0;  alias, 1 drivers
+v0000000004d1bcb0_0 .net "cout", 0 0, L_0000000004d31f40;  alias, 1 drivers
+v0000000004d1bad0_0 .net "sum", 0 0, L_0000000004d31ca0;  alias, 1 drivers
+S_0000000004d26b80 .scope task, "wait_for_end_of_timestep" "wait_for_end_of_timestep" 3 89, 3 89 0, S_000000000346ae90;
+ .timescale -12 -12;
+E_0000000004d35360 .event edge, v0000000004d8aee0_0;
+TD_tb.wait_for_end_of_timestep ;
+    %pushi/vec4 5, 0, 32;
+T_0.0 %dup/vec4;
+    %pushi/vec4 0, 0, 32;
+    %cmp/s;
+    %jmp/1xz T_0.1, 5;
+    %jmp/1 T_0.1, 4;
+    %pushi/vec4 1, 0, 32;
+    %sub;
+    %load/vec4 v0000000004d8aee0_0;
+    %nor/r;
+    %assign/vec4 v0000000004d8aee0_0, 0;
+    %wait E_0000000004d35360;
+    %jmp T_0.0;
+T_0.1 ;
+    %pop/vec4 1;
+    %end;
+    .scope S_0000000004d23280;
+T_1 ;
+    %wait E_0000000004d35b60;
+    %vpi_func 3 22 "$random" 32 {0 0 0};
+    %pad/s 2;
+    %split/vec4 1;
+    %assign/vec4 v0000000004d1ba30_0, 0;
+    %assign/vec4 v0000000004d1b8f0_0, 0;
+    %jmp T_1;
+    .thread T_1;
+    .scope S_0000000004d23280;
+T_2 ;
+    %pushi/vec4 100, 0, 32;
+T_2.0 %dup/vec4;
+    %pushi/vec4 0, 0, 32;
+    %cmp/s;
+    %jmp/1xz T_2.1, 5;
+    %jmp/1 T_2.1, 4;
+    %pushi/vec4 1, 0, 32;
+    %sub;
+    %wait E_0000000004d35760;
+    %jmp T_2.0;
+T_2.1 ;
+    %pop/vec4 1;
+    %vpi_call/w 3 26 "$finish" {0 0 0};
+    %end;
+    .thread T_2;
+    .scope S_000000000346ae90;
+T_3 ;
+    %pushi/vec4 0, 0, 1;
+    %store/vec4 v0000000004d89fe0_0, 0, 1;
+    %pushi/vec4 0, 0, 1;
+    %store/vec4 v0000000004d8aee0_0, 0, 1;
+    %end;
+    .thread T_3, $init;
+    .scope S_000000000346ae90;
+T_4 ;
+T_4.0 ;
+    %delay 5, 0;
+    %load/vec4 v0000000004d89fe0_0;
+    %inv;
+    %store/vec4 v0000000004d89fe0_0, 0, 1;
+    %jmp T_4.0;
+    %end;
+    .thread T_4;
+    .scope S_000000000346ae90;
+T_5 ;
+    %vpi_call/w 3 62 "$dumpfile", "wave.vcd" {0 0 0};
+    %vpi_call/w 3 63 "$dumpvars", 32'sb00000000000000000000000000000001, v0000000004d1bdf0_0, v0000000004d8a120_0, v0000000004d1c110_0, v0000000004d1c430_0, v0000000004d89d60_0, v0000000004d8a760_0, v0000000004d8a9e0_0, v0000000004d8a3a0_0 {0 0 0};
+    %end;
+    .thread T_5;
+    .scope S_000000000346ae90;
+T_6 ;
+    %load/vec4 v0000000004d8b520_0;
+    %parti/u 32, 128, 32;
+    %cmpi/ne 0, 0, 32;
+    %jmp/0xz  T_6.0, 4;
+    %vpi_call/w 3 98 "$display", "Hint: Output '%s' has %0d mismatches. First mismatch occurred at time %0d.", "sum", &PV<v0000000004d8b520_0, 128, 32>, &PV<v0000000004d8b520_0, 96, 32> {0 0 0};
+    %jmp T_6.1;
+T_6.0 ;
+    %vpi_call/w 3 99 "$display", "Hint: Output '%s' has no mismatches.", "sum" {0 0 0};
+T_6.1 ;
+    %load/vec4 v0000000004d8b520_0;
+    %parti/u 32, 64, 32;
+    %cmpi/ne 0, 0, 32;
+    %jmp/0xz  T_6.2, 4;
+    %vpi_call/w 3 100 "$display", "Hint: Output '%s' has %0d mismatches. First mismatch occurred at time %0d.", "cout", &PV<v0000000004d8b520_0, 64, 32>, &PV<v0000000004d8b520_0, 32, 32> {0 0 0};
+    %jmp T_6.3;
+T_6.2 ;
+    %vpi_call/w 3 101 "$display", "Hint: Output '%s' has no mismatches.", "cout" {0 0 0};
+T_6.3 ;
+    %vpi_call/w 3 103 "$display", "Hint: Total mismatched samples is %1d out of %1d samples\012", &PV<v0000000004d8b520_0, 192, 32>, &PV<v0000000004d8b520_0, 0, 32> {0 0 0};
+    %vpi_call/w 3 104 "$display", "Simulation finished at %0d ps", $time {0 0 0};
+    %vpi_call/w 3 105 "$display", "Mismatches: %1d in %1d samples", &PV<v0000000004d8b520_0, 192, 32>, &PV<v0000000004d8b520_0, 0, 32> {0 0 0};
+    %end;
+    .thread T_6, $final;
+    .scope S_000000000346ae90;
+T_7 ;
+    %wait E_0000000004d35b60;
+    ; show_stmt_assign_vector: Get l-value for compressed += operand
+    %load/vec4 v0000000004d8b520_0;
+    %pushi/vec4 0, 0, 32;
+    %part/u 32;
+    %pushi/vec4 1, 0, 32;
+    %add;
+    %cast2;
+    %ix/load 4, 0, 0;
+    %flag_set/imm 4, 0;
+    %store/vec4 v0000000004d8b520_0, 4, 32;
+    %load/vec4 v0000000004d8aa80_0;
+    %nor/r;
+    %flag_set/vec4 8;
+    %jmp/0xz  T_7.0, 8;
+    %load/vec4 v0000000004d8b520_0;
+    %parti/u 32, 192, 32;
+    %cmpi/e 0, 0, 32;
+    %jmp/0xz  T_7.2, 4;
+    %vpi_func 3 116 "$time" 64 {0 0 0};
+    %cast2;
+    %pad/u 32;
+    %ix/load 4, 160, 0;
+    %flag_set/imm 4, 0;
+    %store/vec4 v0000000004d8b520_0, 4, 32;
+T_7.2 ;
+    ; show_stmt_assign_vector: Get l-value for compressed += operand
+    %load/vec4 v0000000004d8b520_0;
+    %pushi/vec4 192, 0, 32;
+    %part/u 32;
+    %pushi/vec4 1, 0, 32;
+    %add;
+    %cast2;
+    %ix/load 4, 192, 0;
+    %flag_set/imm 4, 0;
+    %store/vec4 v0000000004d8b520_0, 4, 32;
+T_7.0 ;
+    %load/vec4 v0000000004d89d60_0;
+    %load/vec4 v0000000004d89d60_0;
+    %load/vec4 v0000000004d8a760_0;
+    %xor;
+    %load/vec4 v0000000004d89d60_0;
+    %xor;
+    %cmp/ne;
+    %jmp/0xz  T_7.4, 6;
+    %load/vec4 v0000000004d8b520_0;
+    %parti/u 32, 128, 32;
+    %cmpi/e 0, 0, 32;
+    %jmp/0xz  T_7.6, 4;
+    %vpi_func 3 120 "$time" 64 {0 0 0};
+    %cast2;
+    %pad/u 32;
+    %ix/load 4, 96, 0;
+    %flag_set/imm 4, 0;
+    %store/vec4 v0000000004d8b520_0, 4, 32;
+T_7.6 ;
+    %load/vec4 v0000000004d8b520_0;
+    %parti/u 32, 128, 32;
+    %addi 1, 0, 32;
+    %cast2;
+    %ix/load 4, 128, 0;
+    %flag_set/imm 4, 0;
+    %store/vec4 v0000000004d8b520_0, 4, 32;
+T_7.4 ;
+    %load/vec4 v0000000004d8a9e0_0;
+    %load/vec4 v0000000004d8a9e0_0;
+    %load/vec4 v0000000004d8a3a0_0;
+    %xor;
+    %load/vec4 v0000000004d8a9e0_0;
+    %xor;
+    %cmp/ne;
+    %jmp/0xz  T_7.8, 6;
+    %load/vec4 v0000000004d8b520_0;
+    %parti/u 32, 64, 32;
+    %cmpi/e 0, 0, 32;
+    %jmp/0xz  T_7.10, 4;
+    %vpi_func 3 123 "$time" 64 {0 0 0};
+    %cast2;
+    %pad/u 32;
+    %ix/load 4, 32, 0;
+    %flag_set/imm 4, 0;
+    %store/vec4 v0000000004d8b520_0, 4, 32;
+T_7.10 ;
+    %load/vec4 v0000000004d8b520_0;
+    %parti/u 32, 64, 32;
+    %addi 1, 0, 32;
+    %cast2;
+    %ix/load 4, 64, 0;
+    %flag_set/imm 4, 0;
+    %store/vec4 v0000000004d8b520_0, 4, 32;
+T_7.8 ;
+    %jmp T_7;
+    .thread T_7;
+# The file index is used to find the file name in the following table.
+:file_names 5;
+    "N/A";
+    "<interactive>";
+    "-";
+    "../verilogeval_prompts_tbs/ve_testbenches_human/hadd/hadd_tb.sv";
+    "../outputs/exp1_baseline/hadd/iter0/response0/top_module.sv";
